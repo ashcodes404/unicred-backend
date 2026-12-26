@@ -72,7 +72,7 @@ const { enqueueEmail } = require("../../queues/email.queue");
  * String
  */
 function generateOtp() {
-  return Math.floor(100000 + Math.random() * 900000).toString();
+  return crypto.randomInt(100000, 1000000).toString();
 }
 
 /**
@@ -618,7 +618,10 @@ async function invite({ email, name, role }, adminUser) {
 // LOGIN
 // ─────────────────────────────────────────────
 async function login({ email, password }, deviceInfo = {}) {
-  const user = await prisma.user.findUnique({ where: { email } });
+  const user = await prisma.user.findUnique({
+    where: { email },
+    omit: { passwordHash: false },
+  });
 
   if (!user) {
     await writeAuditLog({
@@ -626,6 +629,24 @@ async function login({ email, password }, deviceInfo = {}) {
       ipAddress: deviceInfo.ipAddress,
       userAgent: deviceInfo.deviceName,
       metadata: { reason: "email not found", attemptedEmail: email },
+    });
+    const err = new Error("Invalid email or password");
+    err.statusCode = 401;
+    throw err;
+  }
+
+  // Checked before the account status below, so that status is only shown to
+  // someone who knows the password.
+  const passwordMatches = await comparePassword(password, user.passwordHash);
+
+  if (!passwordMatches) {
+    await writeAuditLog({
+      userId: user.id,
+      schoolId: user.schoolId,
+      action: AUDIT_EVENTS.LOGIN_FAILED,
+      ipAddress: deviceInfo.ipAddress,
+      userAgent: deviceInfo.deviceName,
+      metadata: { reason: "wrong password" },
     });
     const err = new Error("Invalid email or password");
     err.statusCode = 401;
@@ -669,21 +690,6 @@ async function login({ email, password }, deviceInfo = {}) {
     throw err;
   }
 
-  const passwordMatches = await comparePassword(password, user.passwordHash);
-
-  if (!passwordMatches) {
-    await writeAuditLog({
-      userId: user.id,
-      schoolId: user.schoolId,
-      action: AUDIT_EVENTS.LOGIN_FAILED,
-      ipAddress: deviceInfo.ipAddress,
-      userAgent: deviceInfo.deviceName,
-      metadata: { reason: "wrong password" },
-    });
-    const err = new Error("Invalid email or password");
-    err.statusCode = 401;
-    throw err;
-  }
 
   /**
    * --------------------------------------------------------
@@ -782,7 +788,7 @@ async function refresh(rawRefreshToken, deviceInfo = {}) {
 
   const storedToken = await prisma.refreshToken.findFirst({
     where: { tokenHash },
-    include: { user: true },
+    include: { user: { include: { school: true } } },
   });
 
   if (!storedToken) {
@@ -841,6 +847,14 @@ async function refresh(rawRefreshToken, deviceInfo = {}) {
   }
 
   // ─── TOKEN IS VALID — ROTATE ───
+
+  // Same rule as login: once the school's subscription has expired, only an
+  // admin may keep a session going (to renew it).
+  if (isSchoolExpired(storedToken.user.school) && storedToken.user.role !== "admin") {
+    const err = new Error("Your school's subscription has expired. Please contact your admin.");
+    err.statusCode = 403;
+    throw err;
+  }
 
   // Atomic revoke — guards against concurrent requests racing on the same token
   const revokeResult = await prisma.refreshToken.updateMany({

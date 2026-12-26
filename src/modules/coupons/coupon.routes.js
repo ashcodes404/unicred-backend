@@ -27,11 +27,11 @@ const {
 
 // Reused as-is from the rest of the app — no new auth logic for this module.
 const authenticate = require("../../middleware/auth.middleware");
-const requireRole = require("../../middleware/role.middleware");
+const requirePlatformAdmin = require("../../middleware/platformAdmin.middleware");
 
-router.post("/", authenticate, requireRole("admin"), createCouponHandler);
-router.get("/", authenticate, requireRole("admin"), listCouponsHandler);
-router.patch("/:id", authenticate, requireRole("admin"), updateCouponHandler);
-router.delete("/:id", authenticate, requireRole("admin"), deleteCouponHandler);
+router.post("/", authenticate, requirePlatformAdmin, createCouponHandler);
+router.get("/", authenticate, requirePlatformAdmin, listCouponsHandler);
+router.patch("/:id", authenticate, requirePlatformAdmin, updateCouponHandler);
+router.delete("/:id", authenticate, requirePlatformAdmin, deleteCouponHandler);
 
 module.exports = router;

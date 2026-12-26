@@ -231,13 +231,13 @@ async function getMyAssignments(userId, schoolId, query) {
  * Side effect:
  *   Notifies newly assigned faculty if facultyId changed.
  */
-async function updateAssignment(assignmentId, schoolId, body) {
+async function updateAssignment(assignmentId, schoolId, departmentId, body) {
   const id = parseInt(assignmentId);
 
   // Fetch the existing assignment (must include subject + session for the notify message below)
   const existing = await repo.findById(id, schoolId);
 
-  if (!existing) {
+  if (!existing || existing.departmentId !== departmentId) {
     throw new AppError(404, "Assignment not found.");
   }
 
@@ -267,6 +267,9 @@ async function updateAssignment(assignmentId, schoolId, body) {
 
     if (!newFaculty) {
       throw new AppError(404, "New faculty member not found in this school.");
+    }
+    if (newFaculty.departmentId !== departmentId) {
+      throw new AppError(400, "Faculty does not belong to this department.");
     }
 
     // Notify the newly assigned faculty.
@@ -308,12 +311,12 @@ async function updateAssignment(assignmentId, schoolId, body) {
  * Cannot remove if faculty has already submitted marks for this subject
  * (that would orphan result submissions — checked here).
  */
-async function deleteAssignment(assignmentId, schoolId) {
+async function deleteAssignment(assignmentId, schoolId, departmentId) {
   const id = parseInt(assignmentId);
 
   const existing = await repo.findById(id, schoolId);
 
-  if (!existing) {
+  if (!existing || existing.departmentId !== departmentId) {
     throw new AppError(404, "Assignment not found.");
   }
 

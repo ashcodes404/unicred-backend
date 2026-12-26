@@ -350,12 +350,12 @@ async function getOfferings(schoolId, sessionId, query) {
  *
  * Cannot remove an offering from an archived session.
  */
-async function deleteOffering(offeringId, schoolId) {
+async function deleteOffering(offeringId, schoolId, departmentId) {
   const id = parseInt(offeringId);
 
   const offering = await repo.findOfferingById(id, schoolId);
 
-  if (!offering) {
+  if (!offering || offering.departmentId !== departmentId) {
     throw new AppError(404, "Course offering not found.");
   }
 

@@ -58,6 +58,7 @@ const updateAssignment = asyncHandler(async (req, res) => {
   const assignment = await service.updateAssignment(
     req.params.id,
     req.user.schoolId,
+    req.faculty.departmentId,
     req.body
   );
 
@@ -71,7 +72,8 @@ const updateAssignment = asyncHandler(async (req, res) => {
 const deleteAssignment = asyncHandler(async (req, res) => {
   const result = await service.deleteAssignment(
     req.params.id,
-    req.user.schoolId
+    req.user.schoolId,
+    req.faculty.departmentId,
   );
 
   return success(res, 200 , result);

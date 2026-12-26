@@ -49,7 +49,22 @@ function isValidUrl(value) {
   }
 }
 
+/**
+ * Returns why a new password is not acceptable, or null if it is fine.
+ * bcrypt ignores everything after 72 bytes, so longer passwords are refused.
+ */
+function passwordProblem(value) {
+  if (typeof value !== "string" || value.length < 8) {
+    return "Password must be at least 8 characters long";
+  }
+  if (Buffer.byteLength(value) > 72) {
+    return "Password must be at most 72 characters long";
+  }
+  return null;
+}
+
 module.exports = {
+  passwordProblem,
   isNonEmptyString,
   isValidUrl,
 };

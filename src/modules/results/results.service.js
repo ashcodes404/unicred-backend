@@ -6,6 +6,7 @@ const { notify } = require("../../utils/notify");
 const { computeGrade, computeRelativeGrades } = require("../../utils/grading");
 const gradingRepo = require("../grading/grading.repository");
 const repo = require("./results.repository");
+const sessionRepo = require("../academic-sessions/academic-sessions.repository");
 const { enqueueResultsPublish } = require("../../queues/results.queue");
 
 // ─── Valid Status Transitions ─────────────────────────────────────────────────
@@ -20,6 +21,8 @@ const VALID_TRANSITIONS = {
 // ─── Publications ─────────────────────────────────────────────────────────────
 
 async function createPublication(schoolId, sessionId, departmentId, batchYear, semesterNumber) {
+  const session = await sessionRepo.findByIdForAnyRole(sessionId, schoolId);
+  if (!session) throw new AppError(404, "Academic session not found.");
   const existing = await repo.findPublicationDuplicate(schoolId, sessionId, departmentId, batchYear, semesterNumber);
   if (existing) throw new AppError(409, "A publication already exists for this session, dept, batch, and semester");
 

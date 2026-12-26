@@ -6,6 +6,7 @@ const {
   success,
   error,
 } = require("../../utils/apiResponse");
+const publicMessage = require("../../utils/publicMessage");
 
 /**
  * FACULTY CONTROLLER
@@ -50,10 +51,11 @@ async function getAllFaculty(req, res) {
       faculty
     );
   } catch (err) {
+    console.error(err);
     return error(
       res,
       500,
-      err.message
+      publicMessage(err)
     );
   }
 }
@@ -82,10 +84,11 @@ async function getFacultyById(req, res) {
       faculty
     );
   } catch (err) {
+    console.error(err);
     return error(
       res,
       404,
-      err.message
+      publicMessage(err)
     );
   }
 }
@@ -114,10 +117,11 @@ async function createFaculty(req, res) {
       faculty
     );
   } catch (err) {
+    console.error(err);
     return error(
       res,
       400,
-      err.message
+      publicMessage(err)
     );
   }
 }
@@ -145,10 +149,11 @@ async function updateFaculty(req, res) {
       updatedFaculty
     );
   } catch (err) {
+    console.error(err);
     return error(
       res,
       400,
-      err.message
+      publicMessage(err)
     );
   }
 }
@@ -174,10 +179,11 @@ async function deleteFaculty(req, res) {
       result.message
     );
   } catch (err) {
+    console.error(err);
     return error(
       res,
       400,
-      err.message
+      publicMessage(err)
     );
   }
 }
@@ -210,10 +216,11 @@ async function completeFacultyProfile(
       faculty
     );
   } catch (err) {
+    console.error(err);
     return error(
       res,
       400,
-      err.message
+      publicMessage(err)
     );
   }
 }

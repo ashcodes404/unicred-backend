@@ -15,7 +15,7 @@ const apply = asyncHandler(async (req, res) => {
   if (!subjectId || !sessionId || !reason) {
     return res.status(400).json({ success: false, message: "subjectId, sessionId, reason required" });
   }
-  const data = await service.applyForReappear(req.student.id, req.user.schoolId, subjectId, sessionId, reason);
+  const data = await service.applyForReappear(req.student.id, req.user.schoolId, Number(subjectId), Number(sessionId), String(reason));
   success(res, 201, "Reappear application submitted. HOD has been notified.", data);
 });
 
@@ -47,7 +47,7 @@ const deptApplications = asyncHandler(async (req, res) => {
  */
 const approve = asyncHandler(async (req, res) => {
   const data = await service.approveApplication(
-    Number(req.params.id), req.user.schoolId, req.faculty.id, req.body.comment
+    Number(req.params.id), req.user.schoolId, req.faculty, req.body.comment
   );
   success(res, 200, data.message);
 });
@@ -58,7 +58,7 @@ const approve = asyncHandler(async (req, res) => {
  */
 const reject = asyncHandler(async (req, res) => {
   const data = await service.rejectApplication(
-    Number(req.params.id), req.user.schoolId, req.faculty.id, req.body.comment
+    Number(req.params.id), req.user.schoolId, req.faculty, req.body.comment
   );
   success(res, 200, data.message);
 });

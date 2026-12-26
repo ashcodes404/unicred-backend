@@ -20,7 +20,9 @@ const router  = express.Router();
 const multer  = require("multer");
 
 const authenticate = require("../../middleware/auth.middleware");
+const { uploadRateLimiter } = require("../../middleware/rateLimit.middleware");
 const cloudinary   = require("../../config/cloudinary");
+const AppError     = require("../../utils/AppError");
 const asyncHandler = require("../../utils/asyncHandler");
 const { success, error } = require("../../utils/apiResponse");
 
@@ -33,20 +35,36 @@ const upload = multer({
   limits:  { fileSize: 5 * 1024 * 1024 }, // 5 MB
   fileFilter: (req, file, cb) => {
     if (ALLOWED.includes(file.mimetype)) return cb(null, true);
-    cb(new Error("Only PNG, JPG, WEBP, or PDF files are allowed."));
+    cb(new AppError(400, "Only PNG, JPG, WEBP, or PDF files are allowed."));
   },
 });
 
 // Every upload requires a logged-in user (token attached by the frontend's
 // axios interceptor). No role restriction — students are the primary users,
 // but faculty/HOD may also attach files, and the stored URL is harmless.
+/** Checks the file's first bytes: the mimetype above is only the client's claim. */
+function hasAllowedSignature(buffer) {
+  const startsWith = (bytes) => buffer.subarray(0, bytes.length).equals(Buffer.from(bytes));
+  return (
+    startsWith([0x89, 0x50, 0x4e, 0x47]) || // PNG
+    startsWith([0xff, 0xd8, 0xff]) || // JPEG
+    buffer.subarray(0, 5).toString("latin1") === "%PDF-" ||
+    (buffer.subarray(0, 4).toString("latin1") === "RIFF" &&
+      buffer.subarray(8, 12).toString("latin1") === "WEBP")
+  );
+}
+
 router.use(authenticate);
 
 router.post(
   "/",
+  uploadRateLimiter,
   upload.single("file"),
   asyncHandler(async (req, res) => {
     if (!req.file) return error(res, 400, "No file provided.");
+    if (!hasAllowedSignature(req.file.buffer)) {
+      return error(res, 400, "Only PNG, JPG, WEBP, or PDF files are allowed.");
+    }
 
     // cloudinary's upload_stream is callback-based; wrap it in a Promise so
     // asyncHandler can await it and forward any error to the error middleware.

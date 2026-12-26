@@ -3,3 +3,10 @@ node_modules
 .env
 
 /generated/prisma
+
+# Any other env file (.env.save, .env.local, ...) may hold real secrets
+.env*
+!.env.example
+
+# Generated invoices contain customers' billing details
+invoices/

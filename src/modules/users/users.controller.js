@@ -4,6 +4,7 @@ const {
   success,
   error,
 } = require("../../utils/apiResponse");
+const publicMessage = require("../../utils/publicMessage");
 
 /**
  * USER CONTROLLER
@@ -37,10 +38,11 @@ async function getOwnProfile(req, res) {
       user
     );
   } catch (err) {
+    console.error(err);
     return error(
       res,
       404,
-      err.message
+      publicMessage(err)
     );
   }
 }
@@ -69,10 +71,11 @@ async function updateOwnProfile(req, res) {
       user
     );
   } catch (err) {
+    console.error(err);
     return error(
       res,
       400,
-      err.message
+      publicMessage(err)
     );
   }
 }
@@ -100,10 +103,11 @@ async function getAllUsers(req, res) {
       users
     );
   } catch (err) {
+    console.error(err);
     return error(
       res,
       500,
-      err.message
+      publicMessage(err)
     );
   }
 }
@@ -129,10 +133,11 @@ async function getUserById(req, res) {
       user
     );
   } catch (err) {
+    console.error(err);
     return error(
       res,
       404,
-      err.message
+      publicMessage(err)
     );
   }
 }
@@ -157,10 +162,11 @@ async function deactivateUser(req, res) {
       result.message
     );
   } catch (err) {
+    console.error(err);
     return error(
       res,
       400,
-      err.message
+      publicMessage(err)
     );
   }
 }

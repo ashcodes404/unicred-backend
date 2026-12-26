@@ -20,6 +20,7 @@
 const authService = require("./auth.service");
 const { success, error } = require("../../utils/apiResponse");
 const { REFRESH_TOKEN_EXPIRES_DAYS } = require("../../config/env");
+const { passwordProblem } = require("../../utils/validators");
 
 /**
  * Extracts device info from the request for audit logging.
@@ -63,6 +64,8 @@ async function registerHandler(req, res, next) {
     if (!email || !password || !name) {
       return error(res, 400, "email, password, and name are required");
     }
+    const problem = passwordProblem(password);
+    if (problem) return error(res, 400, problem);
 
     const user = await authService.register({ email, password, name });
 
@@ -252,6 +255,8 @@ async function forgotPassword(req, res, next) {
 
 async function resetPassword(req, res, next) {
   try {
+    const problem = passwordProblem(req.body.newPassword);
+    if (problem) return error(res, 400, problem);
     const result = await authService.resetPassword(req.body);
 
     return success(res, 200, result.message);

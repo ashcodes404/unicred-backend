@@ -6,6 +6,7 @@ const {
   success,
   error,
 } = require("../../utils/apiResponse");
+const publicMessage = require("../../utils/publicMessage");
 
 /**
  * =====================================================
@@ -76,10 +77,11 @@ async function getAllDepartments(
       departments
     );
   } catch (err) {
+    console.error(err);
     return error(
       res,
       500,
-      err.message
+      publicMessage(err)
     );
   }
 }
@@ -120,10 +122,11 @@ async function getDepartmentById(
       department
     );
   } catch (err) {
+    console.error(err);
     return error(
       res,
       404,
-      err.message
+      publicMessage(err)
     );
   }
 }
@@ -169,10 +172,11 @@ async function createDepartment(
       department
     );
   } catch (err) {
+    console.error(err);
     return error(
       res,
       400,
-      err.message
+      publicMessage(err)
     );
   }
 }
@@ -212,10 +216,11 @@ async function updateDepartment(
       updatedDepartment
     );
   } catch (err) {
+    console.error(err);
     return error(
       res,
       400,
-      err.message
+      publicMessage(err)
     );
   }
 }
@@ -251,10 +256,11 @@ async function deleteDepartment(
       result.message
     );
   } catch (err) {
+    console.error(err);
     return error(
       res,
       400,
-      err.message
+      publicMessage(err)
     );
   }
 }
@@ -292,10 +298,11 @@ async function reconcileHods(
       result
     );
   } catch (err) {
+    console.error(err);
     return error(
       res,
       400,
-      err.message
+      publicMessage(err)
     );
   }
 }

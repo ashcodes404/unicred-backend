@@ -27,7 +27,7 @@ function signAccessToken(payload) {
  * @returns {Object} decoded payload { userId, role, schoolId, iat, exp }
  */
 function verifyAccessToken(token) {
-  return jwt.verify(token, JWT_ACCESS_SECRET);
+  return jwt.verify(token, JWT_ACCESS_SECRET, { algorithms: ["HS256"] });
 }
 
 module.exports = {

@@ -86,12 +86,15 @@ async function getDeptApplications(schoolId, departmentId, status, query = {}) {
  * HOD approves a reappear application.
  * Invalidates the original mark → recomputes CGPA → notifies student.
  */
-async function approveApplication(applicationId, schoolId, hodFacultyId, comment) {
+async function approveApplication(applicationId, schoolId, hodFaculty, comment) {
   const app = await repo.getById(applicationId, schoolId);
-  if (!app) throw new AppError(404, "Application not found");
+  // A HOD may only review applications from their own department.
+  if (!app || app.student.departmentId !== hodFaculty.departmentId) {
+    throw new AppError(404, "Application not found");
+  }
   if (app.status !== "pending") throw new AppError(400, `Application is already ${app.status}`);
 
-  await repo.approveApplication(applicationId, hodFacultyId, comment);
+  await repo.approveApplication(applicationId, hodFaculty.id, comment);
 
   // Invalidate original mark so it's excluded from CGPA
   const invalidatedMark = await repo.invalidateOriginalMark(app.studentId, app.subjectId, app.sessionId);
@@ -115,14 +118,17 @@ async function approveApplication(applicationId, schoolId, hodFacultyId, comment
   return { message: "Application approved. Original mark invalidated." };
 }
 
-async function rejectApplication(applicationId, schoolId, hodFacultyId, comment) {
+async function rejectApplication(applicationId, schoolId, hodFaculty, comment) {
   if (!comment?.trim()) throw new AppError(400, "Rejection reason is required");
 
   const app = await repo.getById(applicationId, schoolId);
-  if (!app) throw new AppError(404, "Application not found");
+  // A HOD may only review applications from their own department.
+  if (!app || app.student.departmentId !== hodFaculty.departmentId) {
+    throw new AppError(404, "Application not found");
+  }
   if (app.status !== "pending") throw new AppError(400, `Application is already ${app.status}`);
 
-  await repo.rejectApplication(applicationId, hodFacultyId, comment);
+  await repo.rejectApplication(applicationId, hodFaculty.id, comment);
 
   const studentUser = app.student?.user;
   if (studentUser?.id) {

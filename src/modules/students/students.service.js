@@ -13,6 +13,7 @@ const departmentRepository = require(
   "../departments/departments.repository"
 );
 
+const userRepository = require("../users/users.repository");
 const { cached, invalidate } = require("../../utils/cache");
 const { parsePagination, buildPaginationMeta } = require("../../utils/pagination");
 
@@ -119,7 +120,21 @@ function pickWritableStudentFields(data) {
  * schoolId comes from JWT.
  * Never trust frontend schoolId.
  */
+async function assertDepartmentInSchool(departmentId, schoolId) {
+  const department = await departmentRepository.findById(Number(departmentId), schoolId);
+  if (!department) {
+    throw new Error("Department not found");
+  }
+}
+
 async function createStudent(studentData, schoolId) {
+  // Both ids come from the request body, so check they belong to this school.
+  const user = await userRepository.findById(Number(studentData.userId), schoolId);
+  if (!user || user.role !== "student") {
+    throw new Error("Student user not found in this school");
+  }
+  await assertDepartmentInSchool(studentData.departmentId, schoolId);
+
   const student = await studentRepository.createStudent({
     ...pickWritableStudentFields(studentData),
     schoolId,
@@ -169,6 +184,10 @@ async function updateStudent(
   // userId is create-only — a student's User link should never be
   // reassigned via a generic profile edit.
   const { userId, ...editableFields } = pickWritableStudentFields(updateData);
+
+  if (editableFields.departmentId !== undefined) {
+    await assertDepartmentInSchool(editableFields.departmentId, schoolId);
+  }
 
   await studentRepository.updateStudent(
     studentId,

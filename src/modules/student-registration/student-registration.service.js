@@ -29,7 +29,7 @@ const { cached, invalidate } = require("../../utils/cache");
  * @param {number} schoolId    - From JWT
  * @param {Object} body        - { studentId, sessionId, semesterNumber, batchYear }
  */
-async function registerStudent(schoolId, body) {
+async function registerStudent(schoolId, departmentId, body) {
   const { studentId, sessionId, semesterNumber, batchYear } = body;
 
   if (!studentId || !sessionId || !semesterNumber || !batchYear) {
@@ -57,12 +57,12 @@ async function registerStudent(schoolId, body) {
 
   // ── Validate student exists in this school ────────────────────────────────
   const student = await prisma.student.findFirst({
-    where: { id: sid, schoolId, deletedAt: null },
+    where: { id: sid, schoolId, departmentId, deletedAt: null },
     select: { id: true, userId: true, batchYear: true, currentSemester: true },
   });
 
   if (!student) {
-    throw new AppError(404, "Student not found in this school.");
+    throw new AppError(404, "Student not found in your department.");
   }
 
   // ── Check not already registered in this session ──────────────────────────
@@ -122,7 +122,7 @@ async function registerStudent(schoolId, body) {
  * @param {number} schoolId - From JWT
  * @param {Object} body     - { sessionId, semesterNumber, batchYear, studentIds: [1,2,3] }
  */
-async function bulkRegisterStudents(schoolId, body) {
+async function bulkRegisterStudents(schoolId, departmentId, body) {
   const { sessionId, semesterNumber, batchYear, studentIds } = body;
 
   // ─────────────────────────────────────────────────────────────
@@ -183,6 +183,7 @@ async function bulkRegisterStudents(schoolId, body) {
         in: studentIdNumbers,
       },
       schoolId,
+      departmentId,
       deletedAt: null,
     },
     select: {
@@ -372,15 +373,16 @@ async function getMySession(userId, schoolId) {
  *
  * Optional filters: ?semesterNumber=3&batchYear=2022
  */
-async function getStudentsInSession(schoolId, sessionId, query) {
+async function getStudentsInSession(schoolId, departmentId, sessionId, query) {
   if (!sessionId) {
     throw new AppError(400, "sessionId is required.");
   }
 
   return cached(
-    `sreg:${schoolId}:session:${sessionId}:${query.semesterNumber ?? ""}:${query.batchYear ?? ""}`,
+    `sreg:${schoolId}:session:${sessionId}:${departmentId}:${query.semesterNumber ?? ""}:${query.batchYear ?? ""}`,
     null,
     () => repo.findAllBySession(schoolId, parseInt(sessionId), {
+      departmentId,
       semesterNumber: query.semesterNumber,
       batchYear: query.batchYear,
     }),
@@ -413,13 +415,13 @@ async function getStudentsInSession(schoolId, sessionId, query) {
  * @param {number} registrationId  - The StudentSessionRegistration id (URL :id)
  * @returns {{ message: string }}
  */
-async function detainStudent(schoolId, registrationId) {
+async function detainStudent(schoolId, departmentId, registrationId) {
   const regId = parseInt(registrationId);
 
   // Load the registration together with its session status and student's userId
   // so we can enforce rules and send a notification — all in one query.
   const registration = await prisma.studentSessionRegistration.findFirst({
-    where: { id: regId, schoolId },
+    where: { id: regId, schoolId, student: { departmentId } },
     include: {
       session: { select: { status: true, name: true } },
       student: { select: { userId: true } },
@@ -492,12 +494,12 @@ async function detainStudent(schoolId, registrationId) {
  * @param {number} registrationId  - The StudentSessionRegistration id (URL :id)
  * @returns {{ message: string }}
  */
-async function undetainStudent(schoolId, registrationId) {
+async function undetainStudent(schoolId, departmentId, registrationId) {
   const regId = parseInt(registrationId);
 
   // Load the registration together with its session status and student's userId
   const registration = await prisma.studentSessionRegistration.findFirst({
-    where: { id: regId, schoolId },
+    where: { id: regId, schoolId, student: { departmentId } },
     include: {
       session: { select: { status: true, name: true } },
       student: { select: { userId: true } },
