@@ -314,7 +314,28 @@ const gradingMethodRateLimiter = rateLimit({
   legacyHeaders: false,
 });
 
+// AI apps can call tools in a loop, so cap each user. Runs after mcpAuth.
+const mcpRateLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 60,
+  keyGenerator: (req) => String(req.user.userId),
+  message: { success: false, message: "Too many MCP requests. Please slow down." },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+const mcpTokenCreateRateLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000, // 1 hour
+  max: 10,
+  keyGenerator: (req) => String(req.user.userId),
+  message: { success: false, message: "Too many tokens created. Please try again later." },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
 module.exports = {
+  mcpRateLimiter,
+  mcpTokenCreateRateLimiter,
   loginRateLimiter,
   authIpRateLimiter,
   uploadRateLimiter,

@@ -40,7 +40,6 @@ const env = {
   CLOUDINARY_API_KEY: "",
   CLOUDINARY_API_SECRET: "",
   PLATFORM_ADMIN_EMAILS: "platform-owner@unicred.test",
-  MCP_RATE_LIMIT_PER_MINUTE: "30",
 };
 
 function run(command, args) {

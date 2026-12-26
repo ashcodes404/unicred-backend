@@ -44,6 +44,7 @@ const { REFRESH_TOKEN_EXPIRES_DAYS } = require("../../config/env");
 const { isSchoolExpired } = require("../../utils/schoolSubscription"); // PHASE 8C — shared expiry check, reused by the route-gate middleware too
 
 const { enqueueEmail } = require("../../queues/email.queue");
+const { revokeAllMcpTokens } = require("../mcp-tokens/mcp-tokens.service");
 
 /**
  * --------------------------------------------------------
@@ -940,6 +941,8 @@ async function logoutAll(userId, deviceInfo = {}) {
     data: { revokedAt: new Date() },
   });
 
+  await revokeAllMcpTokens(userId);
+
   await writeAuditLog({
     userId,
     action: AUDIT_EVENTS.LOGOUT_ALL,
@@ -1280,6 +1283,8 @@ async function resetPassword({
   /**
    * Optional audit log.
    */
+  await revokeAllMcpTokens(user.id);
+
   await writeAuditLog({
     userId: user.id,
     schoolId: user.schoolId,

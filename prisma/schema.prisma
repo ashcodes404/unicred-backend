@@ -92,6 +92,7 @@ model User {
   faculty               Faculty?
   hodOfDepartments      Department[]            @relation("DepartmentHod")
   refreshTokens         RefreshToken[]
+  mcpTokens             McpToken[]
   otpVerifications      OtpVerification[]
   auditLogs             AuditLog[]
   notifications         Notification[]
@@ -205,6 +206,22 @@ model RefreshToken {
 
   @@index([userId])
   @@map("refresh_tokens")
+}
+
+/// Personal tokens for connecting an AI app to /api/mcp. They work nowhere else.
+model McpToken {
+  id         Int       @id @default(autoincrement())
+  userId     Int
+  name       String
+  tokenHash  String    @unique
+  expiresAt  DateTime
+  lastUsedAt DateTime?
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("mcp_tokens")
 }
 
 model OtpVerification {

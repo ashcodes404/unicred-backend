@@ -12,6 +12,7 @@ async function startServer() {
     const res = await fetch(`${baseUrl}${path}`, {
       method,
       headers: {
+        Accept: "application/json, text/event-stream", // required by MCP
         ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
