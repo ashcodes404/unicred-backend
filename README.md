@@ -2,6 +2,8 @@
 
 The API behind UniCred, a platform where universities manage results, timetables, achievements, internships and announcements. Many schools share one deployment, and each school sees only its own data. AI apps can connect through a built-in MCP server.
 
+**Frontend:** [unicred-main](https://github.com/ashcodes404/unicred-main)
+
 **Stack:** Node.js, Express 5, Prisma, MySQL, Redis (BullMQ and caching), Razorpay, Cloudinary, Resend
 
 ## Architecture
@@ -80,23 +82,46 @@ npm run dev
 
 ### Connect an AI app
 
-1. Log in with `POST /api/auth/login` and copy the `accessToken`.
-2. Create a personal MCP token. It is shown only once.
+**Live server:** `https://unicred-backend.onrender.com/api/mcp` (Streamable HTTP, token sent as a Bearer token)
+
+1. Log in to UniCred, open **Connect AI** and create a token. It is shown only once, so treat it like a password.
+2. Copy the **Claude Code command** from the page and run it in a terminal, not in the Claude chat. It looks like this:
 
    ```bash
-   curl -X POST http://localhost:5000/api/mcp-tokens \
-     -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
-     -H "Content-Type: application/json" \
-     -d '{"name": "My laptop", "expiresInDays": 30}'
+   claude mcp add --transport http unicred-student https://unicred-backend.onrender.com/api/mcp --header "Authorization: Bearer YOUR_MCP_TOKEN"
    ```
 
-3. Add the server to your AI app. In Claude Code:
+   This adds the server for the current folder only. Add `--scope user` to use it in every folder.
+
+3. Check that it says **Connected**:
 
    ```bash
-   claude mcp add --transport http unicred http://localhost:5000/api/mcp --header "Authorization: Bearer YOUR_MCP_TOKEN"
+   claude mcp list
    ```
 
-`GET /api/mcp-tokens` lists your tokens and `DELETE /api/mcp-tokens/:id` revokes one.
+4. Run `claude` and ask a question, such as "What is my CGPA?".
+
+| Problem | Fix |
+|---|---|
+| `401 Invalid, expired or revoked MCP token` | Check that `YOUR_MCP_TOKEN` was replaced with the real token. If it was, create a new one. |
+| Times out on the first try | The hosted server may be waking up. Try again after a minute. |
+| A tool is missing | Each role sees only its own tools (see the table above). |
+
+<details>
+<summary>Create a token through the API (local development)</summary>
+
+Log in with `POST /api/auth/login`, copy the `accessToken`, then run:
+
+```bash
+curl -X POST http://localhost:5000/api/mcp-tokens \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"name": "My laptop", "expiresInDays": 30}'
+```
+
+Use `http://localhost:5000/api/mcp` as the server address. `GET /api/mcp-tokens` lists your tokens and `DELETE /api/mcp-tokens/:id` revokes one.
+
+</details>
 
 ### Security design
 
