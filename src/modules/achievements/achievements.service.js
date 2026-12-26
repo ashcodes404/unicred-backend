@@ -228,10 +228,11 @@ async function updateAchievement(achievementId, studentId, body) {
   if (data.category !== undefined && !isNonEmptyString(data.category)) {
     throw new AppError(400, "category cannot be empty.");
   }
-  if (data.certificateUrl !== undefined && !isValidUrl(data.certificateUrl)) {
+  // null removes the file.
+  if (data.certificateUrl != null && !isValidUrl(data.certificateUrl)) {
     throw new AppError(400, "certificateUrl must be a valid http(s) URL.");
   }
-  if (data.proofUrl !== undefined && !isValidUrl(data.proofUrl)) {
+  if (data.proofUrl != null && !isValidUrl(data.proofUrl)) {
     throw new AppError(400, "proofUrl must be a valid http(s) URL.");
   }
 

@@ -229,8 +229,13 @@ async function upsertCgpaRecord(studentId, semesterId, sgpa, cgpa, totalCredits,
   });
 }
 
-async function getSemesterByNumber(schoolId, semesterNumber) {
-  return prisma.semester.findFirst({ where: { schoolId, semesterNumber } });
+/** Nothing else creates semesters, so a new school has none until it needs one. */
+async function getOrCreateSemester(schoolId, semesterNumber) {
+  return prisma.semester.upsert({
+    where: { schoolId_semesterNumber: { schoolId, semesterNumber } },
+    update: {},
+    create: { schoolId, semesterNumber, name: `Semester ${semesterNumber}` },
+  });
 }
 
 // ─── Student View ─────────────────────────────────────────────────────────────
@@ -334,7 +339,7 @@ module.exports = {
   getRegisteredStudentIds,
   getAllCgpaRecords,
   upsertCgpaRecord,
-  getSemesterByNumber,
+  getOrCreateSemester,
   getStudentResults,
   getRosterForSubject,
   getResultSummary,

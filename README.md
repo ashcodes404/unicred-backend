@@ -46,6 +46,14 @@ Fill in `.env`, then create the tables in a new, empty local database:
 npx prisma db push
 ```
 
+```bash
+node prisma/seed-grading.js
+```
+
+```bash
+node prisma/seed-subscription-plans.js
+```
+
 To update an existing deployed database, apply the pending migrations instead:
 
 ```bash

@@ -164,7 +164,8 @@ async function refreshHandler(req, res, next) {
 // ─────────────────────────────────────────────
 async function logoutHandler(req, res, next) {
   try {
-    const rawRefreshToken = req.cookies?.refreshToken;
+    // Same fallback as refreshHandler: the cookie isn't sent cross-site.
+    const rawRefreshToken = req.cookies?.refreshToken || req.body?.refreshToken;
     const deviceInfo = extractDeviceInfo(req);
 
     await authService.logout(rawRefreshToken, deviceInfo);

@@ -148,6 +148,14 @@ async function submitMarks(facultyId, schoolId, publicationId, subjectId, marks,
     throw new AppError(400, `Student ${unregistered.studentId} is not registered for this publication's session/batch/semester.`);
   }
 
+  // Saving replaces all of the subject's marks, so a partial list would delete
+  // the marks of everyone left out.
+  if (!isReappear) {
+    const sent = new Set(marks.map((m) => m.studentId));
+    const missing = [...registeredStudentIds].filter((id) => !sent.has(id)).length;
+    if (missing > 0) throw new AppError(400, `Marks are missing for ${missing} student(s).`);
+  }
+
   // Get school's active grading system
   const gradingSystem = await gradingRepo.getActiveSystemForSchool(schoolId);
   if (!gradingSystem) throw new AppError(500, "No grading system found");
@@ -179,8 +187,7 @@ async function submitMarks(facultyId, schoolId, publicationId, subjectId, marks,
     gradingSystemId: gradingSystem.id,
   }));
 
-  const semester = await repo.getSemesterByNumber(schoolId, pub.semesterNumber);
-  if (!semester) throw new AppError(500, "Semester record not found");
+  const semester = await repo.getOrCreateSemester(schoolId, pub.semesterNumber);
 
   const { allSubmitted, totalSubjects } = await repo.upsertMarks(
     publicationId, facultyId, subjectId, semester.id, marksWithGrades, isReappear
