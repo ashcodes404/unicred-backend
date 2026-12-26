@@ -18,6 +18,7 @@ const controller    = require("./student-registration.controller");
 const  verifyToken   = require("../../middleware/auth.middleware");
 const  requireRole   = require("../../middleware/role.middleware");
 const  attachTenant  = require("../../middleware/tenant.middleware");
+const { facultyContext } = require("../../middleware/facultyContext.middleware");
 const { bulkOperationRateLimiter } = require("../../middleware/rateLimit.middleware");
 
 router.use(verifyToken, attachTenant);
@@ -26,6 +27,7 @@ router.use(verifyToken, attachTenant);
 router.post(
   "/register-session",
   requireRole("hod"),
+  facultyContext,
   controller.registerStudent
 );
 
@@ -35,6 +37,7 @@ router.post(
 router.post(
   "/register-session/bulk",
   requireRole("hod"),
+  facultyContext,
   bulkOperationRateLimiter,
   controller.bulkRegisterStudents
 );
@@ -50,6 +53,7 @@ router.get(
 router.get(
   "/session/:sessionId",
   requireRole("hod"),
+  facultyContext,
   controller.getStudentsInSession
 );
 
@@ -58,6 +62,7 @@ router.get(
 router.patch(
   "/registration/:id/detain",
   requireRole("hod"),
+  facultyContext,
   controller.detainStudent
 );
 
@@ -66,6 +71,7 @@ router.patch(
 router.patch(
   "/registration/:id/undetain",
   requireRole("hod"),
+  facultyContext,
   controller.undetainStudent
 );
 

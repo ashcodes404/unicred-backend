@@ -133,6 +133,7 @@ const updateTimetable = asyncHandler(async (req, res) => {
   const timetable = await service.updateTimetable(
     req.params.id,
     req.user.schoolId,
+    req.faculty.departmentId,
     req.body,
   );
   return success(res, 200, "Timetable updated.", timetable);
@@ -150,6 +151,7 @@ const addSlot = asyncHandler(async (req, res) => {
   const slot = await service.addSlot(
     req.params.id,
     req.user.schoolId,
+    req.faculty.departmentId,
     req.body,
   );
   return success(res, 201, "Slot added.", slot);
@@ -164,6 +166,7 @@ const updateSlot = asyncHandler(async (req, res) => {
     req.params.id,
     req.params.slotId,
     req.user.schoolId,
+    req.faculty.departmentId,
     req.body,
   );
   return success(res, 200, "Slot updated.", slot);
@@ -178,6 +181,7 @@ const deleteSlot = asyncHandler(async (req, res) => {
     req.params.id,
     req.params.slotId,
     req.user.schoolId,
+    req.faculty.departmentId,
   );
   return success(res, 200, result.message, null);
 });
@@ -194,6 +198,7 @@ const submitTimetable = asyncHandler(async (req, res) => {
   const timetable = await service.submitTimetable(
     req.params.id,
     req.user.schoolId,
+    req.faculty.departmentId,
   );
   return success(res, 200, "Timetable submitted for approval.", timetable);
 });
@@ -206,6 +211,7 @@ const resubmitTimetable = asyncHandler(async (req, res) => {
   const timetable = await service.resubmitTimetable(
     req.params.id,
     req.user.schoolId,
+    req.faculty.departmentId,
   );
   return success(res, 200, "Timetable resubmitted for approval.", timetable);
 });

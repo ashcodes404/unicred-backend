@@ -63,6 +63,7 @@ router.get(
 router.delete(
   "/offerings/:offeringId",
   requireRole("hod"),
+  facultyContext,
   controller.deleteOffering
 );
 

@@ -218,10 +218,11 @@ async function updateInternship(internshipId, studentId, body) {
   if (data.role !== undefined && !isNonEmptyString(data.role)) {
     throw new AppError(400, "role cannot be empty.");
   }
-  if (data.offerLetterUrl !== undefined && !isValidUrl(data.offerLetterUrl)) {
+  // null removes the file.
+  if (data.offerLetterUrl != null && !isValidUrl(data.offerLetterUrl)) {
     throw new AppError(400, "offerLetterUrl must be a valid http(s) URL.");
   }
-  if (data.certificateUrl !== undefined && !isValidUrl(data.certificateUrl)) {
+  if (data.certificateUrl != null && !isValidUrl(data.certificateUrl)) {
     throw new AppError(400, "certificateUrl must be a valid http(s) URL.");
   }
 

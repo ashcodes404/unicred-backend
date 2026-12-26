@@ -63,6 +63,12 @@ module.exports = {
   EMAIL_TEST_RECIPIENT: process.env.EMAIL_TEST_RECIPIENT || null,
   // === "true" (a string, since ALL env vars arrive as strings) — anything
   // else (including unset) is treated as false. See src/index.js.
+  // Comma-separated emails of the UniCred platform owners, who may manage
+  // platform-wide coupons. Empty means nobody can.
+  PLATFORM_ADMIN_EMAILS: (process.env.PLATFORM_ADMIN_EMAILS || "")
+    .split(",")
+    .map((email) => email.trim().toLowerCase())
+    .filter(Boolean),
   RUN_WORKER_IN_WEB: process.env.RUN_WORKER_IN_WEB === "true",
 };
 

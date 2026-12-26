@@ -155,6 +155,8 @@ router.use("/admin/payments", paymentRoutes);
 // current students); every role including student can view their own list.
 router.use("/announcements", announcementRoutes);
 
-
+// MCP — read-only tools for AI apps, plus the personal tokens they log in with
+router.use("/mcp-tokens", require("../modules/mcp-tokens/mcp-tokens.routes"));
+router.use("/mcp", require("../mcp/mcp.routes"));
 
 module.exports = router;

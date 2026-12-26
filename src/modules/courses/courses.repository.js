@@ -373,6 +373,7 @@ async function findOfferingById(offeringId, schoolId) {
       id: true,
       sessionId: true,
       subjectId: true,
+      departmentId: true,
       semesterNumber: true,
       batchYear: true,
       isActive: true,

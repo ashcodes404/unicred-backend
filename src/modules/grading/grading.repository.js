@@ -52,6 +52,11 @@ async function findById(id, schoolId) {
  * Atomically deactivates the old one and activates the new one.
  * Past published results are NOT touched.
  */
+/** Copies only the known columns, so a request cannot set any others. */
+function pickRuleFields({ grade, minMarksPercent, maxMarksPercent, gradePoint }) {
+  return { grade, minMarksPercent, maxMarksPercent, gradePoint };
+}
+
 async function create(schoolId, name, rules) {
   // No transaction — TiDB Serverless has a 5s transaction timeout which
   // is too short for nested creates with many rules over the network.
@@ -71,7 +76,7 @@ async function create(schoolId, name, rules) {
       name,
       isDefault: false,
       isActive: true,
-      rules: { create: rules },
+      rules: { create: rules.map(pickRuleFields) },
     },
     include: { rules: { orderBy: { minMarksPercent: "desc" } } },
   });
@@ -94,7 +99,7 @@ async function update(id, schoolId, name, rules) {
     where: { id },
     data: {
       ...(name && { name }),
-      ...(rules && { rules: { create: rules } }),
+      ...(rules && { rules: { create: rules.map(pickRuleFields) } }),
     },
     include: { rules: { orderBy: { minMarksPercent: "desc" } } },
   });

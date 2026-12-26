@@ -38,6 +38,7 @@ const {
 
 const {
   loginRateLimiter,
+  authIpRateLimiter,
   refreshRateLimiter,
   otpRateLimiter,
   registerRateLimiter,
@@ -54,11 +55,11 @@ const requireRole = require("../../middleware/role.middleware");
 // email-bombing vector (same abuse category otpRateLimiter already blocks
 // on the password-reset routes below).
 router.post("/register", registerRateLimiter, registerHandler);
-router.post("/login", loginRateLimiter, loginHandler);
+router.post("/login", authIpRateLimiter, loginRateLimiter, loginHandler);
 router.post("/refresh", refreshRateLimiter, refreshHandler);
 router.post("/logout", logoutHandler);
-router.post("/verify-otp", otpRateLimiter, verifyOtp);
-router.post("/resend-otp", otpRateLimiter, resendOtp);
+router.post("/verify-otp", authIpRateLimiter, otpRateLimiter, verifyOtp);
+router.post("/resend-otp", authIpRateLimiter, otpRateLimiter, resendOtp);
 
 /**
  * ----------------------------------------------------
@@ -71,9 +72,9 @@ router.post("/resend-otp", otpRateLimiter, resendOtp);
  * resetting password.
  */
 
-router.post("/forgot-password", otpRateLimiter, forgotPassword);
+router.post("/forgot-password", authIpRateLimiter, otpRateLimiter, forgotPassword);
 
-router.post("/reset-password", otpRateLimiter, resetPassword);
+router.post("/reset-password", authIpRateLimiter, otpRateLimiter, resetPassword);
 
 /**
  * ----------------------------------------------------
@@ -84,7 +85,7 @@ router.post("/reset-password", otpRateLimiter, resetPassword);
  * new password form.
  */
 
-router.post("/verify-reset-otp", otpRateLimiter, verifyResetOtp);
+router.post("/verify-reset-otp", authIpRateLimiter, otpRateLimiter, verifyResetOtp);
 
 // ── ADMIN or HOD ──────────────────────────────────────────────────────────────
 

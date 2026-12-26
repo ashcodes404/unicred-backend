@@ -26,6 +26,12 @@
  */
 
 const rateLimit = require("express-rate-limit");
+const { ipKeyGenerator } = require("express-rate-limit");
+
+/** The account a request is about, for limits that apply per account. */
+function emailKey(req) {
+  return String(req.body?.email ?? "").trim().toLowerCase();
+}
 
 /**
  * LOGIN RATE LIMITER
@@ -36,22 +42,33 @@ const rateLimit = require("express-rate-limit");
  * This prevents brute force attacks where someone tries
  * "password1", "password2", "password3"... thousands of times.
  */
+// Keyed on IP + email, so one person's typos don't lock out everyone else on
+// the same campus network. authIpRateLimiter still caps one IP trying many
+// different accounts.
 const loginRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes (in milliseconds)
-  max: 5,                    // max 5 requests per windowMs per IP
+  max: 5,
+  keyGenerator: (req) => `${ipKeyGenerator(req.ip)}|${emailKey(req)}`,
 
-  // This message is sent when the limit is exceeded
   message: {
     success: false,
     message: "Too many login attempts. Please try again after 15 minutes.",
   },
 
-  // standardHeaders: true → sends rate limit info in response headers
-  // The frontend can read these headers to show "you have X attempts left"
-  // Headers added: RateLimit-Limit, RateLimit-Remaining, RateLimit-Reset
   standardHeaders: true,
 
-  // legacyHeaders: false → disables old X-RateLimit-* headers (they're outdated)
+  legacyHeaders: false,
+});
+
+// Caps one IP trying many different accounts (login and OTP routes).
+const authIpRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 300,
+  message: {
+    success: false,
+    message: "Too many attempts. Please try again after 15 minutes.",
+  },
+  standardHeaders: true,
   legacyHeaders: false,
 });
 
@@ -67,7 +84,8 @@ const loginRateLimiter = rateLimit({
  */
 const refreshRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 5,                   // max 20 refresh requests per 15 minutes per IP
+  max: 300,                   // per IP: a whole campus can share one address, and every
+                            // active user refreshes about once per 15 minutes
 
   message: {
     success: false,
@@ -79,22 +97,32 @@ const refreshRateLimiter = rateLimit({
 });
 
 
+// Keyed on the email only: a 6-digit code must not become guessable by
+// spreading attempts over many IP addresses.
 const otpRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes (in milliseconds)
-  max: 5,                    // max 5 requests per windowMs per IP
+  max: 5,
+  keyGenerator: emailKey,
 
-  // This message is sent when the limit is exceeded
   message: {
     success: false,
-    message: "Too many login attempts. Please try again after 15 minutes.",
+    message: "Too many attempts. Please try again after 15 minutes.",
   },
 
-  // standardHeaders: true → sends rate limit info in response headers
-  // The frontend can read these headers to show "you have X attempts left"
-  // Headers added: RateLimit-Limit, RateLimit-Remaining, RateLimit-Reset
   standardHeaders: true,
 
-  // legacyHeaders: false → disables old X-RateLimit-* headers (they're outdated)
+  legacyHeaders: false,
+});
+
+const uploadRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 30,
+  keyGenerator: (req) => String(req.user.userId),
+  message: {
+    success: false,
+    message: "Too many uploads. Please try again in a few minutes.",
+  },
+  standardHeaders: true,
   legacyHeaders: false,
 });
 
@@ -286,8 +314,31 @@ const gradingMethodRateLimiter = rateLimit({
   legacyHeaders: false,
 });
 
+// AI apps can call tools in a loop, so cap each user. Runs after mcpAuth.
+const mcpRateLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 60,
+  keyGenerator: (req) => String(req.user.userId),
+  message: { success: false, message: "Too many MCP requests. Please slow down." },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+const mcpTokenCreateRateLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000, // 1 hour
+  max: 10,
+  keyGenerator: (req) => String(req.user.userId),
+  message: { success: false, message: "Too many tokens created. Please try again later." },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
 module.exports = {
+  mcpRateLimiter,
+  mcpTokenCreateRateLimiter,
   loginRateLimiter,
+  authIpRateLimiter,
+  uploadRateLimiter,
   refreshRateLimiter,
   otpRateLimiter,
   registrationReadRateLimiter,

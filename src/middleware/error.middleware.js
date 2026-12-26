@@ -1,3 +1,6 @@
+const { MulterError } = require("multer");
+const publicMessage = require("../utils/publicMessage");
+
 /**
  * GLOBAL ERROR MIDDLEWARE
  *
@@ -12,8 +15,10 @@
 function errorMiddleware(err, req, res, next) {
   console.error(err); // log full error for debugging (server-side only)
 
-  const statusCode = err.statusCode || 500;
-  const message = err.message || "Internal server error";
+  // Multer's own messages ("File too large") are meant for the user.
+  const isUploadError = err instanceof MulterError;
+  const statusCode = err.statusCode || (isUploadError ? 400 : 500);
+  const message = isUploadError ? err.message : publicMessage(err);
 
   res.status(statusCode).json({
     success: false,

@@ -92,6 +92,15 @@ async function getTimetableOr404(id, schoolId) {
   return timetable;
 }
 
+/** Like getTimetableOr404, but only for the HOD's own department. */
+async function getOwnTimetableOr404(id, schoolId, departmentId) {
+  const timetable = await getTimetableOr404(id, schoolId);
+  if (timetable.departmentId !== departmentId) {
+    throw new AppError(404, "Timetable not found.");
+  }
+  return timetable;
+}
+
 /**
  * assertEditable — throw unless the timetable is in an editable state.
  * Keeps the same message everywhere slots are touched.
@@ -452,8 +461,8 @@ async function deleteDepartmentTimetableDocument(id, schoolId, departmentId) {
  * sessionId is deliberately NOT editable: changing it would move the timetable
  * to a different session and invalidate every slot's conflict scope.
  */
-async function updateTimetable(id, schoolId, body) {
-  const timetable = await getTimetableOr404(parseInt(id), schoolId);
+async function updateTimetable(id, schoolId, departmentId, body) {
+  const timetable = await getOwnTimetableOr404(parseInt(id), schoolId, departmentId);
   assertEditable(timetable);
 
   const allowed = ["batchYear", "semesterNumber"];
@@ -610,8 +619,8 @@ async function assertNoConflicts(ctx) {
  * addSlot — HOD adds one class block to a timetable.
  * Order: cheap shape checks first, then the more expensive DB conflict checks.
  */
-async function addSlot(timetableId, schoolId, body) {
-  const timetable = await getTimetableOr404(parseInt(timetableId), schoolId);
+async function addSlot(timetableId, schoolId, departmentId, body) {
+  const timetable = await getOwnTimetableOr404(parseInt(timetableId), schoolId, departmentId);
   assertEditable(timetable);
 
   validateSlotShape(body, false);
@@ -648,11 +657,11 @@ async function addSlot(timetableId, schoolId, body) {
  * updateSlot — HOD edits a slot. Only the fields sent are changed; we then
  * re-run conflict checks on the MERGED values (old + new), ignoring this slot.
  */
-async function updateSlot(timetableId, slotId, schoolId, body) {
+async function updateSlot(timetableId, slotId, schoolId, departmentId, body) {
   const tId = parseInt(timetableId);
   const sId = parseInt(slotId);
 
-  const timetable = await getTimetableOr404(tId, schoolId);
+  const timetable = await getOwnTimetableOr404(tId, schoolId, departmentId);
   assertEditable(timetable);
 
   const existing = await repo.findSlotById(sId, schoolId);
@@ -694,11 +703,11 @@ async function updateSlot(timetableId, slotId, schoolId, body) {
 /**
  * deleteSlot — HOD removes a slot (draft/returned only).
  */
-async function deleteSlot(timetableId, slotId, schoolId) {
+async function deleteSlot(timetableId, slotId, schoolId, departmentId) {
   const tId = parseInt(timetableId);
   const sId = parseInt(slotId);
 
-  const timetable = await getTimetableOr404(tId, schoolId);
+  const timetable = await getOwnTimetableOr404(tId, schoolId, departmentId);
   assertEditable(timetable);
 
   const existing = await repo.findSlotById(sId, schoolId);
@@ -762,16 +771,16 @@ async function moveToSubmitted(timetable, schoolId, allowedFrom) {
 /**
  * submitTimetable — HOD submits a draft for admin approval.
  */
-async function submitTimetable(id, schoolId) {
-  const timetable = await getTimetableOr404(parseInt(id), schoolId);
+async function submitTimetable(id, schoolId, departmentId) {
+  const timetable = await getOwnTimetableOr404(parseInt(id), schoolId, departmentId);
   return moveToSubmitted(timetable, schoolId, ["draft"]);
 }
 
 /**
  * resubmitTimetable — HOD resubmits after fixing a returned timetable.
  */
-async function resubmitTimetable(id, schoolId) {
-  const timetable = await getTimetableOr404(parseInt(id), schoolId);
+async function resubmitTimetable(id, schoolId, departmentId) {
+  const timetable = await getOwnTimetableOr404(parseInt(id), schoolId, departmentId);
   return moveToSubmitted(timetable, schoolId, ["returned"]);
 }
 

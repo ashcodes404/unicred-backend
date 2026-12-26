@@ -3,6 +3,7 @@ const {
   success,
   error,
 } = require("../../utils/apiResponse");
+const publicMessage = require("../../utils/publicMessage");
 
 /**
  * STUDENT CONTROLLER
@@ -41,10 +42,11 @@ async function getAllStudents(req, res) {
       data
     );
   } catch (err) {
+    console.error(err);
     return error(
       res,
       500,
-      err.message
+      publicMessage(err)
     );
   }
 }
@@ -72,10 +74,11 @@ async function getStudentById(req, res) {
       student
     );
   } catch (err) {
+    console.error(err);
     return error(
       res,
       404,
-      err.message
+      publicMessage(err)
     );
   }
 }
@@ -103,10 +106,11 @@ async function createStudent(req, res) {
       student
     );
   } catch (err) {
+    console.error(err);
     return error(
       res,
       400,
-      err.message
+      publicMessage(err)
     );
   }
 }
@@ -135,10 +139,11 @@ async function updateStudent(req, res) {
       updatedStudent
     );
   } catch (err) {
+    console.error(err);
     return error(
       res,
       400,
-      err.message
+      publicMessage(err)
     );
   }
 }
@@ -165,10 +170,11 @@ async function deleteStudent(req, res) {
       result.message
     );
   } catch (err) {
+    console.error(err);
     return error(
       res,
       400,
-      err.message
+      publicMessage(err)
     );
   }
 }
@@ -230,10 +236,11 @@ async function completeStudentProfile(
       student
     );
   } catch (err) {
+    console.error(err);
     return error(
       res,
       400,
-      err.message
+      publicMessage(err)
     );
   }
 }
@@ -275,10 +282,11 @@ async function getMyStudentProfile(req, res) {
       student
     );
   } catch (err) {
+    console.error(err);
     return error(
       res,
       500,
-      err.message
+      publicMessage(err)
     );
   }
 }
@@ -312,10 +320,11 @@ async function getStudentsByFilters(req, res) {
       students
     );
   } catch (err) {
+    console.error(err);
     return error(
       res,
       500,
-      err.message
+      publicMessage(err)
     );
   }
 }

@@ -22,7 +22,7 @@ async function processResultsPublishJob({ publicationId, schoolId, hodUserId }) 
     where: { id: pub.sessionId }, select: { name: true },
   });
 
-  const semester = await repo.getSemesterByNumber(pub.schoolId, pub.semesterNumber);
+  const semester = await repo.getOrCreateSemester(pub.schoolId, pub.semesterNumber);
   if (!semester) throw new AppError(500, "Semester record not found");
 
   const studentIds = await repo.getRegisteredStudentIds(pub.schoolId, pub.sessionId, pub.batchYear, pub.semesterNumber);

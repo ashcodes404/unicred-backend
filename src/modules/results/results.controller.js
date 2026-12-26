@@ -18,7 +18,7 @@ const createPublication = asyncHandler(async (req, res) => {
   }
   // departmentId comes from the HOD's faculty context
   const departmentId = req.faculty.departmentId;
-  const data = await service.createPublication(req.user.schoolId, sessionId, departmentId, batchYear, semesterNumber);
+  const data = await service.createPublication(req.user.schoolId, Number(sessionId), departmentId, Number(batchYear), Number(semesterNumber));
   success(res, 201, "Publication created. Faculty can now upload marks.", data);
 });
 
@@ -102,7 +102,7 @@ const submitMarks = asyncHandler(async (req, res) => {
   if (!publicationId || !subjectId || !Array.isArray(marks)) {
     return res.status(400).json({ success: false, message: "publicationId, subjectId, and marks[] required" });
   }
-  const data = await service.submitMarks(req.faculty.id, req.user.schoolId, publicationId, subjectId, marks);
+  const data = await service.submitMarks(req.faculty.id, req.user.schoolId, Number(publicationId), Number(subjectId), marks);
   success(res, 200, data.allSubmitted ? "Marks submitted. All subjects done — HOD notified." : "Marks submitted.", data);
 });
 
@@ -124,7 +124,10 @@ const getSubmittedMarks = asyncHandler(async (req, res) => {
  */
 const editMarks = asyncHandler(async (req, res) => {
   const { publicationId, marks } = req.body;
-  const data = await service.submitMarks(req.faculty.id, req.user.schoolId, publicationId, Number(req.params.subjectId), marks);
+  if (!publicationId || !Array.isArray(marks)) {
+    return res.status(400).json({ success: false, message: "publicationId and marks[] required" });
+  }
+  const data = await service.submitMarks(req.faculty.id, req.user.schoolId, Number(publicationId), Number(req.params.subjectId), marks);
   success(res, 200, "Marks updated.", data);
 });
 
@@ -138,7 +141,7 @@ const submitReappearMarks = asyncHandler(async (req, res) => {
   if (!publicationId || !subjectId || !Array.isArray(marks)) {
     return res.status(400).json({ success: false, message: "publicationId, subjectId, marks[] required" });
   }
-  const data = await service.submitMarks(req.faculty.id, req.user.schoolId, publicationId, subjectId, marks, true);
+  const data = await service.submitMarks(req.faculty.id, req.user.schoolId, Number(publicationId), Number(subjectId), marks, true);
   success(res, 200, "Reappear marks submitted.", data);
 });
 

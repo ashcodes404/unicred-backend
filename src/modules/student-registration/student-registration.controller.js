@@ -13,6 +13,7 @@ const { success }  = require("../../utils/apiResponse");
 const registerStudent = asyncHandler(async (req, res) => {
   const registration = await service.registerStudent(
     req.user.schoolId,
+    req.faculty.departmentId,
     req.body
   );
 
@@ -27,6 +28,7 @@ const registerStudent = asyncHandler(async (req, res) => {
 const bulkRegisterStudents = asyncHandler(async (req, res) => {
   const result = await service.bulkRegisterStudents(
     req.user.schoolId,
+    req.faculty.departmentId,
     req.body
   );
 
@@ -54,6 +56,7 @@ const getMySession = asyncHandler(async (req, res) => {
 const getStudentsInSession = asyncHandler(async (req, res) => {
   const students = await service.getStudentsInSession(
     req.user.schoolId,
+    req.faculty.departmentId,
     req.params.sessionId,
     req.query
   );
@@ -69,6 +72,7 @@ const getStudentsInSession = asyncHandler(async (req, res) => {
 const detainStudent = asyncHandler(async (req, res) => {
   const result = await service.detainStudent(
     req.user.schoolId,
+    req.faculty.departmentId,
     req.params.id
   );
 
@@ -82,6 +86,7 @@ const detainStudent = asyncHandler(async (req, res) => {
 const undetainStudent = asyncHandler(async (req, res) => {
   const result = await service.undetainStudent(
     req.user.schoolId,
+    req.faculty.departmentId,
     req.params.id
   );
 

@@ -161,7 +161,7 @@ async function getActiveReappearForFaculty(facultyId, schoolId) {
     },
     include: {
       student: { include: { user: { select: { name: true, email: true } } } },
-      subject: { select: { name: true, courseCode: true } },
+      subject: { select: { name: true, courseCode: true, totalMarks: true, passingMarks: true } },
       session: { select: { name: true } },
     },
     orderBy: { createdAt: "asc" },

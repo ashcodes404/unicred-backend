@@ -134,12 +134,13 @@ async function findActiveRegistration(studentId, schoolId) {
  * @returns {Promise<Array>}
  */
 async function findAllBySession(schoolId, sessionId, filters = {}) {
-  const { semesterNumber, batchYear } = filters;
+  const { semesterNumber, batchYear, departmentId } = filters;
 
   return prisma.studentSessionRegistration.findMany({
     where: {
       schoolId,
       sessionId,
+      ...(departmentId ? { student: { departmentId } } : {}),
       ...(semesterNumber ? { semesterNumber: parseInt(semesterNumber) } : {}),
       ...(batchYear      ? { batchYear:      parseInt(batchYear) }      : {}),
     },

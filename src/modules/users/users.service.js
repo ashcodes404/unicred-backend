@@ -1,4 +1,5 @@
 const userRepository = require("./users.repository");
+const { isValidUrl } = require("../../utils/validators");
 const { cached, invalidate } = require("../../utils/cache");
 const { parsePagination, buildPaginationMeta } = require("../../utils/pagination");
 
@@ -91,6 +92,13 @@ async function updateOwnProfile(currentUser, updateData) {
   for (const field of SELF_EDITABLE_FIELDS) {
     if (updateData[field] !== undefined) {
       whitelisted[field] = updateData[field];
+    }
+  }
+
+  // These are rendered as links, so only allow http(s). Empty clears the field.
+  for (const field of ["profilePhotoUrl", "linkedinUrl", "githubUrl", "portfolioUrl"]) {
+    if (whitelisted[field] && !isValidUrl(whitelisted[field])) {
+      throw new Error(`${field} must be a valid http(s) URL.`);
     }
   }
 

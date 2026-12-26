@@ -98,7 +98,8 @@ const getOfferings = asyncHandler(async (req, res) => {
 const deleteOffering = asyncHandler(async (req, res) => {
   const result = await service.deleteOffering(
     req.params.offeringId,
-    req.user.schoolId
+    req.user.schoolId,
+    req.faculty.departmentId
   );
 
   return success(res, 200, "Offering removed successfully", result);

@@ -13,6 +13,7 @@
 
 const registrationService = require("./registration.service");
 const { success, error } = require("../../utils/apiResponse");
+const { passwordProblem } = require("../../utils/validators");
 
 // Simple email format check, e.g. "admin@school.edu" — good enough to catch
 // typos without being an overly strict RFC-5322 validator.
@@ -131,9 +132,8 @@ async function submitAdminDetailsHandler(req, res, next) {
 
     // Basic strength check — a real policy (uppercase/number/symbol) can be
     // added later; for Phase 1 we just guard against trivially short passwords.
-    if (password.length < 8) {
-      return error(res, 400, "Password must be at least 8 characters long");
-    }
+    const problem = passwordProblem(password);
+    if (problem) return error(res, 400, problem);
 
     const result = await registrationService.submitAdminDetails(tempId, { name, email, phone, password });
 
